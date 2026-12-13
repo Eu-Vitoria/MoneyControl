@@ -293,71 +293,74 @@
 
     
 <script type="module">
-    import { supabase } from "./supabase.js";
+  
+import { supabase } from "./supabase.js";
 
-    const loginForm = document.getElementById("loginForm");
-    const mensagem = document.getElementById("mensagem");
-    const botao = loginForm.querySelector('button[type="submit"]');
+const loginForm = document.getElementById("loginForm");
+const mensagem = document.getElementById("mensagem");
+const botao = loginForm.querySelector('button[type="submit"]');
 
-    loginForm.addEventListener("submit", async function(event) {
-        event.preventDefault();
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-        const email = document.getElementById("email").value.trim();
-        const usuario = document.getElementById("usuario").value.trim();
-        const senha = document.getElementById("senha").value;
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const usuario = document.getElementById("usuario").value.trim();
+    const senha = document.getElementById("senha").value;
 
-        if (!email || !usuario || !senha) {
-            mensagem.style.color = "#e16b75";
-            mensagem.textContent = "Preencha todos os campos.";
-            return;
+    if (!email || !usuario || !senha) {
+        mensagem.style.color = "#e16b75";
+        mensagem.textContent = "Preencha todos os campos.";
+        return;
+    }
+
+    if (senha.length < 6) {
+        mensagem.style.color = "#e16b75";
+        mensagem.textContent = "A senha deve ter pelo menos 6 caracteres.";
+        return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = "Cadastrando...";
+    mensagem.textContent = "";
+
+    try {
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password: senha,
+            options: {
+                data: {
+                    usuario: usuario
+                },
+                emailRedirectTo: "https://moneycontrol-beta.vercel.app/login.html"
+            }
+        });
+
+        if (error) throw error;
+
+        mensagem.style.color = "#20a779";
+
+        if (data.session) {
+            mensagem.textContent = "Cadastro realizado! Redirecionando...";
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 1200);
+        } else {
+            mensagem.textContent =
+                "Cadastro realizado! Confira seu e-mail para confirmar a conta.";
+            loginForm.reset();
         }
 
-        if (senha.length < 6) {
-            mensagem.style.color = "#e16b75";
-            mensagem.textContent = "A senha deve ter pelo menos 6 caracteres.";
-            return;
-        }
+    } catch (error) {
+        mensagem.style.color = "#e16b75";
+        mensagem.textContent = "Erro ao cadastrar: " + error.message;
 
-        botao.disabled = true;
-        botao.textContent = "Cadastrando...";
-        mensagem.textContent = "";
-
-        try {
-            
-const { data, error } = await supabase.auth.signUp({
-    email: email,
-    password: senha,
-    options: {
-        data: {
-            usuario: usuario
-        },
-        emailRedirectTo: "https://moneycontrol-beta.vercel.app/login.html"
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Cadastrar-se";
     }
 });
 
-
-            if (error) throw error;
-
-            mensagem.style.color = "#20a779";
-
-            if (data.session) {
-                mensagem.textContent = "Cadastro realizado com sucesso!";
-            } else {
-                mensagem.textContent =
-                    "Cadastro realizado! Verifique seu e-mail para confirmar sua conta.";
-            }
-
-            loginForm.reset();
-
-        } catch (error) {
-            mensagem.style.color = "#e16b75";
-            mensagem.textContent = "Erro ao cadastrar: " + error.message;
-
-        } finally {
-            botao.disabled = false;
-            botao.textContent = "Cadastrar-se";
-        }
-    });
 </script>
 
 </body>

@@ -309,15 +309,17 @@
     </main>
 
    
-<script>
+
+<script type="module">
+    import { supabase } from "./supabase.js";
+
     const loginForm = document.getElementById("loginForm");
     const mensagem = document.getElementById("mensagem");
+    const botao = loginForm.querySelector('button[type="submit"]');
 
-    // Exibir notificações de erro ou sucesso
     function mostrarMensagem(texto, cor) {
         mensagem.style.color = cor;
         mensagem.textContent = texto;
-
         mensagem.classList.add("show");
 
         clearTimeout(window.tempoMensagem);
@@ -327,37 +329,52 @@
         }, 3000);
     }
 
-    // Validação do formulário de login
-    loginForm.addEventListener("submit", function(event) {
-    event.preventDefault();
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const senha = document.getElementById("senha").value;
+        const email = document.getElementById("email").value.trim().toLowerCase();
+        const senha = document.getElementById("senha").value;
 
-    if (!email || !senha) {
-        mostrarMensagem("Preencha todos os campos.", "#ff0000");
-        return;
-    }
+        if (!email || !senha) {
+            mostrarMensagem("Preencha todos os campos.", "#ff0000");
+            return;
+        }
 
-    if (senha.length < 6) {
-        mostrarMensagem("A senha deve ter pelo menos 6 caracteres.", "#ff0000");
-        return;
-    }
+        botao.disabled = true;
+        botao.textContent = "Entrando...";
 
-    mostrarMensagem("Login realizado com sucesso!", "#ffffff");
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email,
+                password: senha
+            });
 
-    setTimeout(() => {
-        window.location.href = "index.html";
-    }, 1000);
-});
+            if (error) throw error;
 
-    // Recuperação de senha: não exibe notificação
-    const esqueceuSenha = document.getElementById("esqueceuSenha");
+            mostrarMensagem("Login realizado com sucesso!", "#ffffff");
 
-    esqueceuSenha.addEventListener("click", function() {
-        window.location.href = "recuperar-senha.html";
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 1000);
+
+        } catch (error) {
+            mostrarMensagem(
+                "Não foi possível entrar. Confira seu e-mail e senha.",
+                "#ff0000"
+            );
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Entrar";
+        }
     });
+
+    document.getElementById("esqueceuSenha")
+        .addEventListener("click", function(event) {
+            event.preventDefault();
+            window.location.href = "recuperar-senha.html";
+        });
 </script>
+
 
 </body>
 </html>

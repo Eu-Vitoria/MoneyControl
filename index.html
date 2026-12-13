@@ -1339,6 +1339,114 @@ tbody tr:last-child td {
   }
 }
 
+.auth-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 15px;
+    background: #765bdc;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.auth-button:hover {
+    background: #6248c4;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(98, 72, 196, 0.3);
+}
+
+.auth-button:active {
+    transform: scale(0.94);
+    box-shadow: 0 2px 5px rgba(98, 72, 196, 0.2);
+}
+ 
+.profile {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--border);
+    padding: 18px 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.profile:hover .profile-info strong {
+    color: var(--primary);
+}
+
+.profile-menu {
+    display: none;
+    position: absolute;
+    bottom: 85px;
+    left: 20px;
+    width: 215px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 8px 30px rgba(35, 30, 70, 0.12);
+    z-index: 100;
+}
+
+.profile-menu.open {
+    display: flex;
+    flex-direction: column;
+    animation: appear 0.2s ease;
+}
+
+.profile-menu-header {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 7px;
+}
+
+.profile-menu-header strong {
+    font-size: 12px;
+}
+
+.profile-menu-header span {
+    font-size: 10px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.profile-menu a,
+.profile-menu button {
+    display: block;
+    width: 100%;
+    padding: 11px 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    text-align: left;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.profile-menu a:hover,
+.profile-menu button:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.profile-menu button {
+    color: #d75e6a;
+}
+
 </style>
 
 </head>
@@ -1376,16 +1484,27 @@ tbody tr:last-child td {
           <strong>Organize suas finanças</strong>
           <p>Acompanhe seu dinheiro e tenha mais controle sobre sua vida financeira.</p>
         </div>
-        <div class="profile">
-          <div class="avatar">MC</div>
-          <div class="profile-info">
-            <strong><a href="login.html" class="perfil-btn">Meu perfil</a></strong>
+      <button class="profile" id="profileButton" type="button">
+    <span class="avatar" id="avatarPerfil">V</span>
 
-            <span>Conta pessoal</span>
-          </div>
-          <span class="profile-dots">•••</span>
-        </div>
-      </div>
+    <span class="profile-info">
+        <strong id="nomePerfil">Visitante</strong>
+        <span id="emailPerfil">Entre na sua conta</span>
+    </span>
+
+    <span class="profile-dots">•••</span>
+</button>
+
+<div class="profile-menu" id="profileMenu">
+    <div class="profile-menu-header">
+        <strong id="menuNome">Minha conta</strong>
+        <span id="menuEmail">Acesse sua conta</span>
+    </div>
+
+    <a href="login.html" id="menuEntrar">Entrar na conta</a>
+    <a href="cadastro.html" id="menuCadastrar">Criar uma conta</a>
+    <button type="button" id="logoutButton" hidden>Sair da conta</button>
+</div>
     </aside>
 
     <main class="main-content">
@@ -1399,6 +1518,9 @@ tbody tr:last-child td {
         </div>
         <div class="topbar-right">
           <span class="today-label" id="todayLabel"></span>
+          <a href="login.html" class="auth-button" id="authButton">
+    Entrar / Cadastrar-se
+</a>
           <button class="icon-button" title="Notificações">♧</button>
           <button class="top-add-button" id="topAddButton">＋ Nova movimentação</button>
         </div>
@@ -1754,7 +1876,8 @@ tbody tr:last-child td {
   </div>
 
   <div class="toast" id="toast"></div>
-  <script>
+  <script type="module">
+import { supabase } from "./supabase.js";
 
 // ==========================================
 // MONEYCONTROL - SISTEMA DE CONTROLE FINANCEIRO
@@ -2443,6 +2566,96 @@ function initialize() {
 }
 
 initialize();
+
+
+// ==========================================
+// PERFIL E MENU DA CONTA
+// ==========================================
+
+const profileButton = document.getElementById("profileButton");
+const profileMenu = document.getElementById("profileMenu");
+
+if (profileButton && profileMenu) {
+    profileButton.addEventListener("click", () => {
+        profileMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (event) => {
+        if (
+            !profileButton.contains(event.target) &&
+            !profileMenu.contains(event.target)
+        ) {
+            profileMenu.classList.remove("open");
+        }
+    });
+}
+
+async function carregarPerfil() {
+    const { data: { user }, error } = await supabase.auth.getUser();
+
+    if (error) {
+        console.error("Erro ao carregar perfil:", error);
+        return;
+    }
+
+    const nomePerfil = document.getElementById("nomePerfil");
+    const emailPerfil = document.getElementById("emailPerfil");
+    const avatarPerfil = document.getElementById("avatarPerfil");
+    const menuNome = document.getElementById("menuNome");
+    const menuEmail = document.getElementById("menuEmail");
+    const menuEntrar = document.getElementById("menuEntrar");
+    const menuCadastrar = document.getElementById("menuCadastrar");
+    const logoutButton = document.getElementById("logoutButton");
+    const authButton = document.getElementById("authButton");
+
+    if (!user) {
+        if (nomePerfil) nomePerfil.textContent = "Visitante";
+        if (emailPerfil) emailPerfil.textContent = "Entre na sua conta";
+        if (avatarPerfil) avatarPerfil.textContent = "M";
+        if (menuNome) menuNome.textContent = "Bem-vindo!";
+        if (menuEmail) menuEmail.textContent = "Acesse ou crie sua conta";
+
+        if (menuEntrar) menuEntrar.style.display = "block";
+        if (menuCadastrar) menuCadastrar.style.display = "block";
+        if (logoutButton) logoutButton.hidden = true;
+        if (authButton) authButton.style.display = "inline-flex";
+
+        return;
+    }
+
+    const nome = user.user_metadata?.usuario || "Usuário";
+    const email = user.email || "";
+
+    if (nomePerfil) nomePerfil.textContent = nome;
+    if (emailPerfil) emailPerfil.textContent = email;
+    if (avatarPerfil) avatarPerfil.textContent = nome.charAt(0).toUpperCase();
+
+    if (menuNome) menuNome.textContent = nome;
+    if (menuEmail) menuEmail.textContent = email;
+
+    if (menuEntrar) menuEntrar.style.display = "none";
+    if (menuCadastrar) menuCadastrar.style.display = "none";
+    if (logoutButton) logoutButton.hidden = false;
+    if (authButton) authButton.style.display = "none";
+}
+
+const logoutButton = document.getElementById("logoutButton");
+
+if (logoutButton) {
+    logoutButton.addEventListener("click", async () => {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            console.error("Erro ao sair:", error);
+            showToast("Não foi possível sair da conta.");
+            return;
+        }
+
+        window.location.href = "login.html";
+    });
+}
+
+carregarPerfil();
 
   </script>
 </body>
