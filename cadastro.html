@@ -323,15 +323,18 @@
         mensagem.textContent = "";
 
         try {
-            const { data, error } = await supabase.auth.signUp({
-                email: email,
-                password: senha,
-                options: {
-                    data: {
-                        usuario: usuario
-                    }
-                }
-            });
+            
+const { data, error } = await supabase.auth.signUp({
+    email: email,
+    password: senha,
+    options: {
+        data: {
+            usuario: usuario
+        },
+        emailRedirectTo: "https://moneycontrol-beta.vercel.app/login.html"
+    }
+});
+
 
             if (error) throw error;
 
