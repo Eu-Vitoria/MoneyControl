@@ -329,26 +329,27 @@
 
     // Validação do formulário de login
     loginForm.addEventListener("submit", function(event) {
-        event.preventDefault();
+    event.preventDefault();
 
-        const email = document.getElementById("email").value.trim();
-        const senha = document.getElementById("senha").value;
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value;
 
-        // Verificar campos vazios
-        if (!email || !senha) {
-            mostrarMensagem("Preencha todos os campos.", "#ff0000");
-            return;
-        }
+    if (!email || !senha) {
+        mostrarMensagem("Preencha todos os campos.", "#ff0000");
+        return;
+    }
 
-        // Verificar tamanho da senha
-        if (senha.length < 6) {
-            mostrarMensagem("A senha deve ter pelo menos 6 caracteres.", "#ff0000");
-            return;
-        }
+    if (senha.length < 6) {
+        mostrarMensagem("A senha deve ter pelo menos 6 caracteres.", "#ff0000");
+        return;
+    }
 
-        // Login validado
-        mostrarMensagem("Formulário validado com sucesso!", "#ffffff");
-    });
+    mostrarMensagem("Login realizado com sucesso!", "#ffffff");
+
+    setTimeout(() => {
+        window.location.href = "index.html";
+    }, 1000);
+});
 
     // Recuperação de senha: não exibe notificação
     const esqueceuSenha = document.getElementById("esqueceuSenha");
