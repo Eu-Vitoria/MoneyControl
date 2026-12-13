@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
+        :root {
+            --primary: #7257d8;
+            --primary-dark: #5d43bd;
+            --primary-light: #f0edff;
+            --text: #242333;
+            --muted: #9291a1;
+            --border: #eeedf3;
+            --background: #f7f7fb;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "DM Sans", sans-serif;
+            background: var(--background);
+            color: var(--text);
+            font-size: 14px;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: var(--white);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(35, 30, 70, 0.10);
+        }
+
+
+        /* TEXTO QUE APARECE Á CIMA NO FORMULÁRIO */
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: var(--text);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 5px rgba(114, 87, 216, 0.2);
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin-bottom: 25px;
+            gap: 8px;
+        }
+
+        .options label {
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .options label {
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+
+/*     COLOCA O CHEKINHO PERSONALIZADO NO CHECKLIST       */
+        .lembrar {
+    display: none;
+}
+
+         .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--muted);
+    border: 1.5px solid var(--muted);
+    border-radius: 4px;
+    transition: 0.3s;
+    font-variation-settings:
+        'FILL' 0,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24;
+}
+
+         .lembrar:checked + .material-symbols-outlined {
+    color: white;
+    background: var(--primary);
+    border-color: var(--primary);
+    font-variation-settings:
+        'FILL' 1,
+        'wght' 600,
+        'GRAD' 0,
+        'opsz' 24;
+}
+
+          .lembrar:focus-visible + .material-symbols-outlined {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/*   BOTÃO DO CADASTRO  */
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+
+        /*    MENSAGEM APÓS CADASTRO - JS    */
+
+        #mensagem {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .register {
+            text-align: center;
+            margin-top: 25px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .register a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- PRINCIPAL CONTEUDO COM O CONTAINER/CAIXA DO FORMULÁRIO -->
+
+    <main>
+        <section class="container">
+
+            <div class="login-box">
+
+                <div class="logo">
+                    <h1>Bem-vindo!</h1>
+                    <p>Realize seu cadastro para continuar.</p>
+                </div>
+
+                <form id="loginForm">
+
+                    <div class="input-group">
+                        <label for="email">E-mail</label>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Digite seu e-mail"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label for="usuario">Usuário</label>
+                        <input
+                            type="text"
+                            id="usuario"
+                            placeholder="Digite seu usuário"
+                            required
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label for="senha">Senha</label>
+                        <input
+                            type="password"
+                            id="senha"
+                            placeholder="Digite sua senha"
+                            required
+                            minlength="6"
+                        >
+                    </div>
+
+                    <div class="options">
+                        <label>
+                            <input type="checkbox" class="lembrar" id="lembrar">
+                             <span class="material-symbols-outlined">check</span>
+                            Lembrar de mim
+                        </label>
+                    </div>
+
+                    <button type="submit">Cadastrar-se</button>
+
+                    <p id="mensagem" role="status"></p>
+
+                    <div class="register">
+                        Já tem uma conta?
+                        <a href="login.html">Faça login</a>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+    </main>
+
+    
+<script type="module">
+    import { supabase } from "./supabase.js";
+
+    const loginForm = document.getElementById("loginForm");
+    const mensagem = document.getElementById("mensagem");
+    const botao = loginForm.querySelector('button[type="submit"]');
+
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const usuario = document.getElementById("usuario").value.trim();
+        const senha = document.getElementById("senha").value;
+
+        if (!email || !usuario || !senha) {
+            mensagem.style.color = "#e16b75";
+            mensagem.textContent = "Preencha todos os campos.";
+            return;
+        }
+
+        if (senha.length < 6) {
+            mensagem.style.color = "#e16b75";
+            mensagem.textContent = "A senha deve ter pelo menos 6 caracteres.";
+            return;
+        }
+
+        botao.disabled = true;
+        botao.textContent = "Cadastrando...";
+        mensagem.textContent = "";
+
+        try {
+            const { data, error } = await supabase.auth.signUp({
+                email: email,
+                password: senha,
+                options: {
+                    data: {
+                        usuario: usuario
+                    }
+                }
+            });
+
+            if (error) throw error;
+
+            mensagem.style.color = "#20a779";
+
+            if (data.session) {
+                mensagem.textContent = "Cadastro realizado com sucesso!";
+            } else {
+                mensagem.textContent =
+                    "Cadastro realizado! Verifique seu e-mail para confirmar sua conta.";
+            }
+
+            loginForm.reset();
+
+        } catch (error) {
+            mensagem.style.color = "#e16b75";
+            mensagem.textContent = "Erro ao cadastrar: " + error.message;
+
+        } finally {
+            botao.disabled = false;
+            botao.textContent = "Cadastrar-se";
+        }
+    });
+</script>
+
+</body>
+</html>
+
+
